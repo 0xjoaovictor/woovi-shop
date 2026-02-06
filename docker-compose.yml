@@ -1,0 +1,86 @@
+services:
+  mongodb:
+    image: mongo:7
+    container_name: woovi-shop-mongodb
+    restart: always
+    command: ['--replSet', 'rs0', '--bind_ip_all', '--keyFile', '/etc/mongo-keyfile']
+    ports:
+      - '27017:27017'
+    environment:
+      MONGO_INITDB_ROOT_USERNAME: admin
+      MONGO_INITDB_ROOT_PASSWORD: password
+      MONGO_INITDB_DATABASE: woovi-shop
+    volumes:
+      - mongodb_data:/data/db
+      - ./mongo-keyfile:/etc/mongo-keyfile:ro
+    networks:
+      - woovi-network
+    healthcheck:
+      test: >
+        mongosh --quiet -u admin -p password --authenticationDatabase admin --eval "
+        try { rs.status().ok } catch(e) { rs.initiate({ _id: 'rs0', members: [{ _id: 0, host: 'mongodb:27017' }] }).ok }"
+      interval: 10s
+      start_period: 15s
+
+  redis:
+    image: redis:7-alpine
+    container_name: woovi-shop-redis
+    restart: always
+    ports:
+      - '6380:6379'
+    volumes:
+      - redis_data:/data
+    networks:
+      - woovi-network
+
+  backend:
+    build:
+      context: ./packages/backend
+      dockerfile: Dockerfile
+    container_name: woovi-shop-backend
+    restart: always
+    ports:
+      - '4000:4000'
+    env_file:
+      - ./packages/backend/.env
+    environment:
+      MONGODB_URI: mongodb://admin:password@mongodb:27017/woovi-shop?authSource=admin&replicaSet=rs0
+      REDIS_HOST: redis
+      REDIS_PORT: 6379
+    depends_on:
+      mongodb:
+        condition: service_healthy
+      redis:
+        condition: service_started
+    networks:
+      - woovi-network
+    volumes:
+      - ./packages/backend/src:/app/src
+
+  frontend:
+    build:
+      context: ./packages/frontend
+      dockerfile: Dockerfile
+    container_name: woovi-shop-frontend
+    restart: always
+    ports:
+      - '3000:3000'
+    environment:
+      VITE_API_URL: http://localhost:4000
+      PROXY_TARGET: http://backend:4000
+    depends_on:
+      - backend
+    networks:
+      - woovi-network
+    volumes:
+      - ./packages/frontend/src:/app/src
+      - ./packages/frontend/public:/app/public
+      - ./packages/frontend/index.html:/app/index.html
+
+volumes:
+  mongodb_data:
+  redis_data:
+
+networks:
+  woovi-network:
+    driver: bridge

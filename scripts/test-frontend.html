@@ -1,0 +1,136 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <title>Test Woovi Shop Frontend</title>
+    <style>
+        body { font-family: Arial, sans-serif; padding: 20px; }
+        .test { margin: 20px 0; padding: 15px; border: 1px solid #ddd; border-radius: 5px; }
+        .success { background: #d4edda; color: #155724; }
+        .error { background: #f8d7da; color: #721c24; }
+        .pending { background: #fff3cd; color: #856404; }
+        button { padding: 10px 20px; margin: 5px; cursor: pointer; }
+    </style>
+</head>
+<body>
+    <h1>Woovi Shop Frontend Tests</h1>
+
+    <div class="test" id="api-test">
+        <h3>1. API Connection Test</h3>
+        <button onclick="testAPI()">Test GraphQL API</button>
+        <div id="api-result"></div>
+    </div>
+
+    <div class="test" id="login-test">
+        <h3>2. Login Test</h3>
+        <button onclick="testLogin()">Test Admin Login</button>
+        <div id="login-result"></div>
+    </div>
+
+    <div class="test" id="products-test">
+        <h3>3. Products Query Test</h3>
+        <button onclick="testProducts()">Fetch Products</button>
+        <div id="products-result"></div>
+    </div>
+
+    <script>
+        async function testAPI() {
+            const resultDiv = document.getElementById('api-result');
+            resultDiv.className = 'pending';
+            resultDiv.innerHTML = 'Testing...';
+
+            try {
+                const response = await fetch('http://localhost:4000/health');
+                const data = await response.json();
+
+                resultDiv.className = 'success';
+                resultDiv.innerHTML = `✅ API is running! Status: ${data.status}, Uptime: ${Math.round(data.uptime)}s`;
+            } catch (error) {
+                resultDiv.className = 'error';
+                resultDiv.innerHTML = `❌ API connection failed: ${error.message}`;
+            }
+        }
+
+        async function testLogin() {
+            const resultDiv = document.getElementById('login-result');
+            resultDiv.className = 'pending';
+            resultDiv.innerHTML = 'Testing login...';
+
+            try {
+                const response = await fetch('http://localhost:4000/graphql', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: `
+                            mutation {
+                                login(email: "admin@woovi-shop.com", password: "Admin123!@#") {
+                                    token
+                                    user { name email role }
+                                }
+                            }
+                        `
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.data?.login) {
+                    resultDiv.className = 'success';
+                    resultDiv.innerHTML = `✅ Login successful! User: ${data.data.login.user.name} (${data.data.login.user.role})`;
+                } else {
+                    resultDiv.className = 'error';
+                    resultDiv.innerHTML = `❌ Login failed: ${data.errors?.[0]?.message || 'Unknown error'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'error';
+                resultDiv.innerHTML = `❌ Login test failed: ${error.message}`;
+            }
+        }
+
+        async function testProducts() {
+            const resultDiv = document.getElementById('products-result');
+            resultDiv.className = 'pending';
+            resultDiv.innerHTML = 'Fetching products...';
+
+            try {
+                const response = await fetch('http://localhost:4000/graphql', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        query: `
+                            query {
+                                products(first: 3) {
+                                    edges {
+                                        node {
+                                            name
+                                            price
+                                            stock
+                                            inStock
+                                        }
+                                    }
+                                }
+                            }
+                        `
+                    })
+                });
+
+                const data = await response.json();
+
+                if (data.data?.products?.edges) {
+                    const products = data.data.products.edges;
+                    resultDiv.className = 'success';
+                    resultDiv.innerHTML = `✅ Found ${products.length} products:<br>` +
+                        products.map(edge =>
+                            `• ${edge.node.name} - R$ ${edge.node.price} (${edge.node.stock} in stock)`
+                        ).join('<br>');
+                } else {
+                    resultDiv.className = 'error';
+                    resultDiv.innerHTML = `❌ No products found: ${data.errors?.[0]?.message || 'Unknown error'}`;
+                }
+            } catch (error) {
+                resultDiv.className = 'error';
+                resultDiv.innerHTML = `❌ Products test failed: ${error.message}`;
+            }
+        }
+    </script>
+</body>
+</html>

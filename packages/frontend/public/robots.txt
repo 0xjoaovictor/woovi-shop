@@ -1,0 +1,16 @@
+# Robots.txt for Woovi Shop
+# Allow all crawlers
+
+User-agent: *
+Allow: /
+Disallow: /admin/
+Disallow: /api/
+Disallow: /graphql/
+Disallow: /checkout/success
+Disallow: /checkout/processing
+
+# Sitemap location
+Sitemap: https://woovi-shop.com.br/sitemap.xml
+
+# Crawl-delay for responsible crawling
+Crawl-delay: 1
