@@ -1,7 +1,7 @@
 import { renderHook, act } from '@testing-library/react';
 import { RecoilRoot } from 'recoil';
 import { useCart } from '@hooks/useCart/useCart';
-import { Product } from '@types/types';
+import { Product } from '@/types/types';
 
 const wrapper = ({ children }: { children: React.ReactNode }) => (
   <RecoilRoot>{children}</RecoilRoot>

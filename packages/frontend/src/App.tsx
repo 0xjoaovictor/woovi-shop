@@ -41,7 +41,7 @@ const PageLoader = () => (
 function App() {
   return (
     <ErrorBoundary>
-      <RelayEnvironmentProvider environment={RelayEnvironment}>
+      <RelayEnvironmentProvider environment={RelayEnvironment as never}>
         <RecoilRoot>
           <ThemeProvider theme={wooviTheme}>
             <GlobalStyles />

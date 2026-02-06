@@ -1,5 +1,6 @@
 import { graphql, ExecutionResult } from 'graphql';
 import mongoose from 'mongoose';
+import { toGlobalId } from 'graphql-relay';
 import { schema } from './schema';
 import { UserRole } from '@models/User/User.model';
 import { OrderStatus } from '@models/Order/Order.model';
@@ -694,9 +695,10 @@ describe('GraphQL Schema', () => {
       const productId = new mongoose.Types.ObjectId();
       (Product.findByIdAndUpdate as jest.Mock).mockResolvedValue({ _id: productId });
 
+      const globalId = toGlobalId('Product', productId.toString());
       const DELETE_MUTATION = `
         mutation {
-          deleteProduct(id: "${productId}")
+          deleteProduct(id: "${globalId}")
         }
       `;
 

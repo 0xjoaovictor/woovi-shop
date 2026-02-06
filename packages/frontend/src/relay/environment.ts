@@ -63,7 +63,7 @@ function createRelayEnvironment() {
   return new Environment({
     network: Network.create(fetchQuery),
     store: new Store(new RecordSource()),
-  });
+  } as ConstructorParameters<typeof Environment>[0]);
 }
 
 export const RelayEnvironment = createRelayEnvironment();

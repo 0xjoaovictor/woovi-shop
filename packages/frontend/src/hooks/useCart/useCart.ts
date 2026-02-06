@@ -4,7 +4,7 @@
 
 import { useRecoilState, useRecoilValue } from 'recoil';
 import { cartState, cartTotalSelector, cartItemsCountSelector, cartHelpers } from '@atoms/cartState/cartState';
-import { CartItem, Product } from '@types/types';
+import { CartItem, Product } from '@/types/types';
 
 export function useCart() {
   const [cart, setCart] = useRecoilState(cartState);
