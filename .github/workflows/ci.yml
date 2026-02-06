@@ -15,10 +15,10 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run lint
-      - run: npm run typecheck
+          cache: 'yarn'
+      - run: yarn install --frozen-lockfile
+      - run: yarn lint
+      - run: yarn typecheck
 
   test-backend:
     name: Backend Tests
@@ -28,9 +28,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run test --workspace=@woovi-shop/backend
+          cache: 'yarn'
+      - run: yarn install --frozen-lockfile
+      - run: yarn workspace @woovi-shop/backend test
 
   test-frontend:
     name: Frontend Tests
@@ -40,9 +40,9 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run test --workspace=@woovi-shop/frontend
+          cache: 'yarn'
+      - run: yarn install --frozen-lockfile
+      - run: yarn workspace @woovi-shop/frontend test
 
   build:
     name: Build
@@ -53,6 +53,6 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '20'
-          cache: 'npm'
-      - run: npm ci
-      - run: npm run build
+          cache: 'yarn'
+      - run: yarn install --frozen-lockfile
+      - run: yarn build
