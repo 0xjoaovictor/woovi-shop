@@ -1,6 +1,8 @@
 # Woovi Shop
 
-[![Watch the demo](https://img.youtube.com/vi/g3vBOLNNzu8/maxresdefault.jpg)](https://youtu.be/g3vBOLNNzu8)
+<a href="https://youtu.be/g3vBOLNNzu8" target="_blank">
+  <img src="https://img.youtube.com/vi/g3vBOLNNzu8/maxresdefault.jpg" alt="Watch the demo" width="100%">
+</a>
 > Click the image above to watch the full demo of Woovi Shop in action.
 
 Full-stack e-commerce application built with the Woovi stack, featuring PIX payments via the Woovi platform.
